@@ -9,9 +9,9 @@ const AuthController = {
         return res.status(400).json({ errors });
       }
 
-      const { username, password, role } = req.body;
+      const { username, password } = req.body;
 
-      const result = await AuthService.register({ username, password, role });
+      const result = await AuthService.register({ username, password });
 
       res.status(201).json({
         message: 'User registered successfully',

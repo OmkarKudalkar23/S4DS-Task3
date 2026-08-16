@@ -5,8 +5,8 @@ function validateRegisterInput(body) {
     errors.push('Username must be at least 3 characters');
   }
 
-  if (!body.password || typeof body.password !== 'string' || body.password.length < 4) {
-    errors.push('Password must be at least 4 characters');
+  if (!body.password || typeof body.password !== 'string' || body.password.length < 8) {
+    errors.push('Password must be at least 8 characters');
   }
 
   return errors;

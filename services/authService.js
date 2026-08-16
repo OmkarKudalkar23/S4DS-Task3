@@ -3,8 +3,9 @@ const UserModel = require('../models/userModel');
 const { signToken } = require('../utils/jwt');
 
 const AuthService = {
-  async register({ username, password, role }) {
+  async register({ username, password }) {
     const existing = UserModel.findByUsername(username);
+
     if (existing) {
       const err = new Error('Username already taken');
       err.statusCode = 409;
@@ -14,14 +15,31 @@ const AuthService = {
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(password, salt);
 
-    const user = UserModel.create({ username, passwordHash, role });
-    const token = signToken({ id: user.id, username: user.username, role: user.role });
+    const user = UserModel.create({
+      username,
+      passwordHash,
+      role: 'user'
+    });
 
-    return { user: { id: user.id, username: user.username, role: user.role }, token };
+    const token = signToken({
+      id: user.id,
+      username: user.username,
+      role: user.role
+    });
+
+    return {
+      user: {
+        id: user.id,
+        username: user.username,
+        role: user.role
+      },
+      token
+    };
   },
 
   async login({ username, password }) {
     const user = UserModel.findByUsername(username);
+
     if (!user) {
       const err = new Error('Invalid username or password');
       err.statusCode = 401;
@@ -29,15 +47,27 @@ const AuthService = {
     }
 
     const valid = await bcrypt.compare(password, user.password_hash);
+
     if (!valid) {
       const err = new Error('Invalid username or password');
       err.statusCode = 401;
       throw err;
     }
 
-    const token = signToken({ id: user.id, username: user.username, role: user.role });
+    const token = signToken({
+      id: user.id,
+      username: user.username,
+      role: user.role
+    });
 
-    return { user: { id: user.id, username: user.username, role: user.role }, token };
+    return {
+      user: {
+        id: user.id,
+        username: user.username,
+        role: user.role
+      },
+      token
+    };
   }
 };
 

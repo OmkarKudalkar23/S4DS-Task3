@@ -9,7 +9,13 @@ const UserController = {
         return res.status(404).json({ error: 'User not found' });
       }
 
-      res.json({ user });
+      res.json({
+        user: {
+          id: user.id,
+          username: user.username,
+          role: user.role
+        }
+      });
     } catch (err) {
       res.status(err.statusCode || 500).json({ error: err.message });
     }
@@ -17,7 +23,7 @@ const UserController = {
 
   async updateProfile(req, res) {
     try {
-      const userId = req.user ? req.user.id : req.body.id;
+      const userId = req.user.id
 
       if (!userId) {
         return res.status(400).json({ error: 'User ID is required' });
@@ -39,13 +45,17 @@ const UserController = {
         fields.password_hash = await bcrypt.hash(req.body.password, salt);
       }
 
-      if (req.body.role) {
-        fields.role = req.body.role;
-      }
+
 
       const updated = UserModel.update(userId, fields);
 
-      res.json({ message: 'Profile updated', user: updated });
+      res.json({
+        user: {
+          id: updated.id,
+          username: updated.username,
+          role: updated.role
+        }
+      });
     } catch (err) {
       res.status(err.statusCode || 500).json({ error: err.message });
     }
