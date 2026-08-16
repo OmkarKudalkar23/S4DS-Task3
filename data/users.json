@@ -4,5 +4,17 @@
     "username": "admin",
     "password_hash": "$2a$10$FGLZddVOAb/iOniRA2aaXOJiNStLpuu6Vy7NtspDtF89NVrzb/W46",
     "role": "admin"
+  },
+  {
+    "id": "5382922b-a49d-4c65-a487-0c520308eb35",
+    "username": "attacker1",
+    "password_hash": "$2a$10$TSYI/G1C5dBuTm94mPQzqecK4CsOrWhVgrC.U8KiB1C0y8/ya1m3u",
+    "role": "user"
+  },
+  {
+    "id": "8eaf2aae-c50a-4aca-9b2f-3da6cefae91d",
+    "username": "bob",
+    "password_hash": "$2a$10$rZjP/uTT510EYDChyZdxKOJsLrkQBBDxZu.89Vlao0Bb76foWAPpG",
+    "role": "user"
   }
 ]

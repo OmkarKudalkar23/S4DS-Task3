@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const FILE_PATH = path.join(DATA_DIR, 'tasks.json');
@@ -30,7 +31,7 @@ const TaskModel = {
 
   create({ ownerId, title }) {
     const tasks = readTasks();
-    const id = String(Date.now());
+    const id = crypto.randomUUID();
     const task = { id, ownerId, title, completed: false };
     tasks.push(task);
     writeTasks(tasks);
@@ -42,8 +43,11 @@ const TaskModel = {
     const index = tasks.findIndex(t => t.id === id);
     if (index === -1) return null;
 
+    const allowed = ['title', 'completed'];
     Object.keys(fields).forEach(key => {
-      tasks[index][key] = fields[key];
+      if (allowed.includes(key)) {
+        tasks[index][key] = fields[key];
+      }
     });
 
     writeTasks(tasks);
