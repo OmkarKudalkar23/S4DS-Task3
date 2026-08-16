@@ -3,7 +3,8 @@ const UserModel = require('../models/userModel');
 const { signToken } = require('../utils/jwt');
 
 const AuthService = {
-  async register({ username, password, role }) {
+  // FIX (V3): register no longer accepts a role. New accounts are always 'user'.
+  async register({ username, password }) {
     const existing = UserModel.findByUsername(username);
     if (existing) {
       const err = new Error('Username already taken');
@@ -14,7 +15,8 @@ const AuthService = {
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(password, salt);
 
-    const user = UserModel.create({ username, passwordHash, role });
+    // role is forced to 'user' inside the model default; we never pass client input.
+    const user = UserModel.create({ username, passwordHash });
     const token = signToken({ id: user.id, username: user.username, role: user.role });
 
     return { user: { id: user.id, username: user.username, role: user.role }, token };
