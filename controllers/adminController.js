@@ -1,10 +1,11 @@
 const UserModel = require('../models/userModel');
+const { sanitizeUsers } = require('../utils/helpers');
 
 const AdminController = {
   async getAllUsers(req, res) {
     try {
       const users = UserModel.findAll();
-      res.json({ users });
+      res.json({ users: sanitizeUsers(users) });
     } catch (err) {
       res.status(err.statusCode || 500).json({ error: err.message });
     }

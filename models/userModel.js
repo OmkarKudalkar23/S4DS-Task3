@@ -5,11 +5,21 @@ const DATA_DIR = path.join(__dirname, '..', 'data');
 const FILE_PATH = path.join(DATA_DIR, 'users.json');
 
 function readUsers() {
+  if (!fs.existsSync(FILE_PATH)) {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    fs.writeFileSync(FILE_PATH, '[]', 'utf-8');
+    return [];
+  }
   const raw = fs.readFileSync(FILE_PATH, 'utf-8');
   return JSON.parse(raw);
 }
 
 function writeUsers(users) {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
   fs.writeFileSync(FILE_PATH, JSON.stringify(users, null, 2), 'utf-8');
 }
 
