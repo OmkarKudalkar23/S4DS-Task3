@@ -4,6 +4,7 @@ const UserController = require('../controllers/userController');
 const { authMiddleware } = require('../middleware/authMiddleware');
 
 router.get('/me', authMiddleware, UserController.getProfile);
-router.put('/me', UserController.updateProfile);
+// FIX (V4): editing your profile now requires authentication.
+router.put('/me', authMiddleware, UserController.updateProfile);
 
 module.exports = router;

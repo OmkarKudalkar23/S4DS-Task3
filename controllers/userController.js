@@ -1,4 +1,5 @@
 const UserModel = require('../models/userModel');
+const { sanitizeUser } = require('../utils/helpers');
 const bcrypt = require('bcryptjs');
 
 const UserController = {
@@ -9,7 +10,8 @@ const UserController = {
         return res.status(404).json({ error: 'User not found' });
       }
 
-      res.json({ user });
+      // FIX (V9): strip password_hash before returning.
+      res.json({ user: sanitizeUser(user) });
     } catch (err) {
       res.status(err.statusCode || 500).json({ error: err.message });
     }
@@ -17,11 +19,9 @@ const UserController = {
 
   async updateProfile(req, res) {
     try {
-      const userId = req.user ? req.user.id : req.body.id;
-
-      if (!userId) {
-        return res.status(400).json({ error: 'User ID is required' });
-      }
+      // FIX (V4): identity comes ONLY from the verified token, never from the body.
+      // This closes the unauthenticated-takeover and IDOR holes at once.
+      const userId = req.user.id;
 
       const existing = UserModel.findById(userId);
       if (!existing) {
@@ -31,7 +31,7 @@ const UserController = {
       const fields = {};
 
       if (req.body.username) {
-        fields.username = req.body.username;
+        fields.username = String(req.body.username);
       }
 
       if (req.body.password) {
@@ -39,13 +39,12 @@ const UserController = {
         fields.password_hash = await bcrypt.hash(req.body.password, salt);
       }
 
-      if (req.body.role) {
-        fields.role = req.body.role;
-      }
+      // FIX (V3/V4): 'role' is deliberately NOT updatable here.
+      // A user can never change their own privilege level via self-service profile edit.
 
       const updated = UserModel.update(userId, fields);
 
-      res.json({ message: 'Profile updated', user: updated });
+      res.json({ message: 'Profile updated', user: sanitizeUser(updated) });
     } catch (err) {
       res.status(err.statusCode || 500).json({ error: err.message });
     }
