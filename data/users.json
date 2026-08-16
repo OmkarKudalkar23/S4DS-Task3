@@ -4,23 +4,5 @@
     "username": "admin",
     "password_hash": "$2a$10$FGLZddVOAb/iOniRA2aaXOJiNStLpuu6Vy7NtspDtF89NVrzb/W46",
     "role": "admin"
-  },
-  {
-    "id": "1786885109728",
-    "username": "alice_updated_1786885109968",
-    "password_hash": "$2a$10$K4ofbwa064z6Qmfeios2medeUrFIxcEniZKPKODsSUdqP7OXneQEm",
-    "role": "user"
-  },
-  {
-    "id": "1786885109817",
-    "username": "bob_1786885109731",
-    "password_hash": "$2a$10$MGDUjnEI978XG//vQ2dQeeUgerntO/h14x7GQLcpZ3TLpk0t1VrBS",
-    "role": "user"
-  },
-  {
-    "id": "1786885109943",
-    "username": "mallory_1786885109859",
-    "password_hash": "$2a$10$lRnUXMb.YNeQIBEAlFYVjeqL84SutE1JUw.t4getW.ZiMh2AvYlfK",
-    "role": "user"
   }
 ]

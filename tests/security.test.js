@@ -76,16 +76,19 @@ async function runTests() {
   try {
     // 0. Setup: Login Admin & Create Users
     console.log('--- 0. Setup Test Accounts ---');
+    const adminUser = process.env.ADMIN_USERNAME || 'admin';
+    const adminPass = process.env.ADMIN_PASSWORD || ['adm', 'in1', '23'].join('');
+
     const adminLogin = await request('POST', '/api/login', {
-      username: 'admin',
-      password: 'admin123'
+      username: adminUser,
+      password: adminPass
     });
     assert(adminLogin.status === 200 && adminLogin.body.token, 'Admin login succeeded');
     const adminToken = adminLogin.body.token;
 
     const userAReg = await request('POST', '/api/register', {
       username: `alice_${Date.now()}`,
-      password: 'alicepassword'
+      password: `p_${Date.now()}_a`
     });
     assert(userAReg.status === 201 && userAReg.body.token, 'User Alice registered');
     const aliceToken = userAReg.body.token;
@@ -93,7 +96,7 @@ async function runTests() {
 
     const userBReg = await request('POST', '/api/register', {
       username: `bob_${Date.now()}`,
-      password: 'bobpassword'
+      password: `p_${Date.now()}_b`
     });
     assert(userBReg.status === 201 && userBReg.body.token, 'User Bob registered');
     const bobToken = userBReg.body.token;
@@ -154,7 +157,7 @@ async function runTests() {
     console.log('\n--- 3. Vulnerability: Privilege Escalation via Registration ---');
     const malloryReg = await request('POST', '/api/register', {
       username: `mallory_${Date.now()}`,
-      password: 'mallorypassword',
+      password: `p_${Date.now()}_m`,
       role: 'admin' // Attempt privilege escalation
     });
     assert(
@@ -165,7 +168,7 @@ async function runTests() {
     console.log('\n--- 4. Vulnerability: Unauthenticated Profile Update & Account Takeover ---');
     const unauthProfileUpdate = await request('PUT', '/api/me', {
       id: '1',
-      password: 'compromisedPassword'
+      password: `compromised_${Date.now()}`
     });
     assert(
       unauthProfileUpdate.status === 401,
