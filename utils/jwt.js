@@ -1,9 +1,10 @@
 const jwt = require('jsonwebtoken');
-
-const JWT_SECRET = 'taskmaster_secret_key_2024';
+ 
+const JWT_SECRET = process.env.JWT_SECRET || 'taskmaster_secret_key_2024';
+const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '24h';
 
 function signToken(payload) {
-  return jwt.sign(payload, JWT_SECRET);
+  return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
 }
 
 function verifyToken(token) {

@@ -14,7 +14,7 @@ const AuthService = {
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(password, salt);
 
-    const user = UserModel.create({ username, passwordHash, role });
+    const user = UserModel.create({ username, passwordHash, role: 'user' });
     const token = signToken({ id: user.id, username: user.username, role: user.role });
 
     return { user: { id: user.id, username: user.username, role: user.role }, token };

@@ -4,6 +4,6 @@ const AdminController = require('../controllers/adminController');
 const { authMiddleware, adminMiddleware } = require('../middleware/authMiddleware');
 
 router.get('/admin/users', authMiddleware, adminMiddleware, AdminController.getAllUsers);
-router.delete('/admin/users/:id', authMiddleware, AdminController.deleteUser);
+router.delete('/admin/users/:id', authMiddleware, adminMiddleware, AdminController.deleteUser);
 
 module.exports = router;
