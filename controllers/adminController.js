@@ -1,10 +1,12 @@
 const UserModel = require('../models/userModel');
+const { sanitizeUsers } = require('../utils/helpers');
 
 const AdminController = {
   async getAllUsers(req, res) {
     try {
       const users = UserModel.findAll();
-      res.json({ users });
+      // FIX (V9): never expose password hashes, even to admins.
+      res.json({ users: sanitizeUsers(users) });
     } catch (err) {
       res.status(err.statusCode || 500).json({ error: err.message });
     }

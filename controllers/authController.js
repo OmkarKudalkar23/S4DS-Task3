@@ -9,9 +9,11 @@ const AuthController = {
         return res.status(400).json({ errors });
       }
 
-      const { username, password, role } = req.body;
+      // FIX (V3): only username and password are taken from the request.
+      // 'role' is intentionally ignored so a visitor cannot self-assign admin.
+      const { username, password } = req.body;
 
-      const result = await AuthService.register({ username, password, role });
+      const result = await AuthService.register({ username, password });
 
       res.status(201).json({
         message: 'User registered successfully',

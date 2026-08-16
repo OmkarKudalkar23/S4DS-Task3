@@ -7,6 +7,7 @@ router.get('/tasks', authMiddleware, TaskController.getAllTasks);
 router.get('/tasks/:id', authMiddleware, TaskController.getTask);
 router.post('/tasks', authMiddleware, TaskController.createTask);
 router.put('/tasks/:id', authMiddleware, TaskController.updateTask);
-router.delete('/tasks/:id', TaskController.deleteTask);
+// FIX (V5): delete now requires authentication like every other task route.
+router.delete('/tasks/:id', authMiddleware, TaskController.deleteTask);
 
 module.exports = router;

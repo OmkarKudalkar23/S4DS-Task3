@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const FILE_PATH = path.join(DATA_DIR, 'users.json');
@@ -30,7 +31,10 @@ const UserModel = {
 
   create({ username, passwordHash, role }) {
     const users = readUsers();
-    const id = String(Date.now());
+    // HARDENING: random unguessable id instead of a predictable timestamp,
+    // which makes ID-based enumeration attacks much harder.
+    const id = crypto.randomUUID();
+    // role is forced to 'user' unless explicitly seeded; controllers never pass client input.
     const user = { id, username, password_hash: passwordHash, role: role || 'user' };
     users.push(user);
     writeUsers(users);
@@ -42,8 +46,13 @@ const UserModel = {
     const index = users.findIndex(u => u.id === id);
     if (index === -1) return null;
 
+    // Only allow a fixed set of fields to be written (defence in depth against
+    // mass assignment, even though controllers already whitelist).
+    const allowed = ['username', 'password_hash', 'role'];
     Object.keys(fields).forEach(key => {
-      users[index][key] = fields[key];
+      if (allowed.includes(key)) {
+        users[index][key] = fields[key];
+      }
     });
 
     writeUsers(users);
@@ -55,7 +64,6 @@ const UserModel = {
     const index = users.findIndex(u => u.id === id);
     if (index === -1) return false;
 
-    // Prevent deleting the last admin
     const admins = users.filter(u => u.role === 'admin');
     if (users[index].role === 'admin' && admins.length <= 1) {
       return false;

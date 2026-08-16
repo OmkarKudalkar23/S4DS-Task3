@@ -1,10 +1,19 @@
 const TaskService = require('../services/taskService');
 const { validateTaskInput } = require('../utils/validators');
 
+// FIX (V7/V8): a task is accessible only to its owner, or to an admin.
+function canAccess(task, user) {
+  return task.ownerId === user.id || user.role === 'admin';
+}
+
 const TaskController = {
   async getAllTasks(req, res) {
     try {
-      const tasks = TaskService.getAllTasks();
+      const all = TaskService.getAllTasks();
+      // FIX (V8): normal users only ever see their own tasks; admins see everything.
+      const tasks = req.user.role === 'admin'
+        ? all
+        : all.filter(t => t.ownerId === req.user.id);
       res.json({ tasks });
     } catch (err) {
       res.status(err.statusCode || 500).json({ error: err.message });
@@ -14,6 +23,10 @@ const TaskController = {
   async getTask(req, res) {
     try {
       const task = TaskService.getTaskById(req.params.id);
+      // FIX (V7): return 404 (not 403) for tasks you do not own, so existence is not leaked.
+      if (!canAccess(task, req.user)) {
+        return res.status(404).json({ error: 'Task not found' });
+      }
       res.json({ task });
     } catch (err) {
       res.status(err.statusCode || 500).json({ error: err.message });
@@ -40,6 +53,11 @@ const TaskController = {
 
   async updateTask(req, res) {
     try {
+      const existing = TaskService.getTaskById(req.params.id);
+      if (!canAccess(existing, req.user)) {
+        return res.status(404).json({ error: 'Task not found' });
+      }
+
       const { title, completed } = req.body;
       const fields = {};
 
@@ -63,6 +81,10 @@ const TaskController = {
 
   async deleteTask(req, res) {
     try {
+      const existing = TaskService.getTaskById(req.params.id);
+      if (!canAccess(existing, req.user)) {
+        return res.status(404).json({ error: 'Task not found' });
+      }
       TaskService.deleteTask(req.params.id);
       res.json({ message: 'Task deleted' });
     } catch (err) {
