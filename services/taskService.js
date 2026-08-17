@@ -1,17 +1,19 @@
 const TaskModel = require('../models/taskModel');
 
 const TaskService = {
-  getAllTasks() {
-    return TaskModel.findAll();
+  getAllTasks(ownerId) {
+    return TaskModel.findByOwner(ownerId);
   },
 
-  getTaskById(id) {
+  getTaskById(id, ownerId) {
     const task = TaskModel.findById(id);
-    if (!task) {
+
+    if (!task || task.ownerId !== ownerId) {
       const err = new Error('Task not found');
       err.statusCode = 404;
       throw err;
     }
+
     return task;
   },
 
@@ -19,9 +21,10 @@ const TaskService = {
     return TaskModel.create({ ownerId, title });
   },
 
-  updateTask(id, fields) {
+  updateTask(id, ownerId, fields) {
     const existing = TaskModel.findById(id);
-    if (!existing) {
+
+    if (!existing || existing.ownerId !== ownerId) {
       const err = new Error('Task not found');
       err.statusCode = 404;
       throw err;
@@ -30,9 +33,10 @@ const TaskService = {
     return TaskModel.update(id, fields);
   },
 
-  deleteTask(id) {
+  deleteTask(id, ownerId) {
     const existing = TaskModel.findById(id);
-    if (!existing) {
+
+    if (!existing || existing.ownerId !== ownerId) {
       const err = new Error('Task not found');
       err.statusCode = 404;
       throw err;

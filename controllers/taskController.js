@@ -4,7 +4,7 @@ const { validateTaskInput } = require('../utils/validators');
 const TaskController = {
   async getAllTasks(req, res) {
     try {
-      const tasks = TaskService.getAllTasks();
+      const tasks = TaskService.getAllTasks(req.user.id);
       res.json({ tasks });
     } catch (err) {
       res.status(err.statusCode || 500).json({ error: err.message });
@@ -13,7 +13,7 @@ const TaskController = {
 
   async getTask(req, res) {
     try {
-      const task = TaskService.getTaskById(req.params.id);
+      const task = TaskService.getTaskById(req.params.id, req.user.id);
       res.json({ task });
     } catch (err) {
       res.status(err.statusCode || 500).json({ error: err.message });
@@ -54,7 +54,7 @@ const TaskController = {
         fields.completed = Boolean(completed);
       }
 
-      const task = TaskService.updateTask(req.params.id, fields);
+      const task = TaskService.updateTask(req.params.id, req.user.id, fields);
       res.json({ message: 'Task updated', task });
     } catch (err) {
       res.status(err.statusCode || 500).json({ error: err.message });
@@ -63,7 +63,7 @@ const TaskController = {
 
   async deleteTask(req, res) {
     try {
-      TaskService.deleteTask(req.params.id);
+      TaskService.deleteTask(req.params.id, req.user.id);
       res.json({ message: 'Task deleted' });
     } catch (err) {
       res.status(err.statusCode || 500).json({ error: err.message });

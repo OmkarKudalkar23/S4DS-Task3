@@ -17,11 +17,7 @@ const UserController = {
 
   async updateProfile(req, res) {
     try {
-      const userId = req.user ? req.user.id : req.body.id;
-
-      if (!userId) {
-        return res.status(400).json({ error: 'User ID is required' });
-      }
+      const userId = req.user.id;
 
       const existing = UserModel.findById(userId);
       if (!existing) {
@@ -37,10 +33,6 @@ const UserController = {
       if (req.body.password) {
         const salt = await bcrypt.genSalt(10);
         fields.password_hash = await bcrypt.hash(req.body.password, salt);
-      }
-
-      if (req.body.role) {
-        fields.role = req.body.role;
       }
 
       const updated = UserModel.update(userId, fields);
