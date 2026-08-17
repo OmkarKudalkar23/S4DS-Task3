@@ -4,5 +4,11 @@
     "username": "admin",
     "password_hash": "$2a$10$FGLZddVOAb/iOniRA2aaXOJiNStLpuu6Vy7NtspDtF89NVrzb/W46",
     "role": "admin"
+  },
+  {
+    "id": "1786937108234",
+    "username": "attacker2",
+    "password_hash": "$2a$10$m/nLfbX9PumKCuBc7vNB5urVHqS6bnjRaRob5R9NAXfQ5KHj1RLN6",
+    "role": "user"
   }
 ]
