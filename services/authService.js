@@ -3,7 +3,7 @@ const UserModel = require('../models/userModel');
 const { signToken } = require('../utils/jwt');
 
 const AuthService = {
-  async register({ username, password, role }) {
+  async register({ username, password}) {
     const existing = UserModel.findByUsername(username);
     if (existing) {
       const err = new Error('Username already taken');
@@ -14,7 +14,7 @@ const AuthService = {
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(password, salt);
 
-    const user = UserModel.create({ username, passwordHash, role });
+    const user = UserModel.create({ username, passwordHash });
     const token = signToken({ id: user.id, username: user.username, role: user.role });
 
     return { user: { id: user.id, username: user.username, role: user.role }, token };
